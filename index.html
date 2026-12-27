@@ -1832,6 +1832,83 @@ async function loadSharedResult(docId) {
         }
     } catch(e) { console.log(e); }
 }
+
+// AUTO HINDI MANGAL INSCRIPT TYPING SUPPORT (Desktop/External Keys + Mobile Safe)
+const HINDI_INSCRIPT_MAP = {
+    'q': 'ौ', 'w': 'ै', 'e': 'ा', 'r': 'ी', 't': 'ू', 'y': 'ब', 'u': 'ह', 'i': 'ग', 'o': 'द', 'p': 'ज', '[': 'ड', ']': '़',
+    'a': 'ो', 's': 'े', 'd': '्', 'f': 'ि', 'g': 'ु', 'h': 'प', 'j': 'र', 'k': 'क', 'l': 'त', ';': 'च', "'": 'ट',
+    'z': 'ॆ', 'x': 'ं', 'c': 'म', 'v': 'न', 'b': 'व', 'n': 'ल', 'm': 'स', ',': ',', '.': 'य', '/': 'य',
+    'Q': 'औ', 'W': 'ऐ', 'E': 'आ', 'R': 'ई', 'T': 'ऊ', 'Y': 'भ', 'U': 'ङ', 'I': 'घ', 'O': 'ध', 'P': 'झ', '{': 'ढ', '}': 'ञ',
+    'A': 'ओ', 'S': 'ए', 'D': 'अ', 'F': 'इ', 'G': 'उ', 'H': 'फ', 'J': 'ऱ', 'K': 'ख', 'L': 'थ', ':': 'छ', '"': 'ठ',
+    'Z': 'ऎ', 'X': 'ँ', 'C': 'ण', 'V': 'ऩ', 'B': 'ऴ', 'N': 'ळ', 'M': 'श', '<': 'क्ष', '>': 'श्र', '?': 'श्'
+};
+
+let hindiInscriptSkipNextInput = false;
+
+function isHindiAutoTypingActive() {
+    const langEl = document.getElementById('portalLangSelect');
+    const courseEl = document.getElementById('courseSelect');
+    const lang = langEl ? langEl.value : '';
+    const course = courseEl ? courseEl.value : '';
+    const rules = (typeof examRulesConfig !== 'undefined' && examRulesConfig[course] && examRulesConfig[course][lang])
+        ? examRulesConfig[course][lang]
+        : null;
+    return lang === 'Hindi' && (
+        course === 'हिंदी टाइपिंग टेस्ट' ||
+        (rules && (rules.wordCalc === 'mangal_inscript' || rules.wordCalc === 'space_based')) ||
+        course.includes('हिंदी')
+    );
+}
+
+function applyHindiAutoLayoutToTextarea() {
+    const typingInput = document.getElementById('typingInput');
+    if (!typingInput) return;
+    if (isHindiAutoTypingActive()) {
+        typingInput.setAttribute('lang', 'hi');
+        typingInput.setAttribute('inputmode', 'text');
+        typingInput.style.fontFamily = '"Mangal", "Noto Sans Devanagari", "Segoe UI", sans-serif';
+    } else {
+        typingInput.setAttribute('lang', 'en');
+        typingInput.style.fontFamily = '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif';
+    }
+}
+
+document.addEventListener('keydown', function (e) {
+    const activeEl = document.activeElement;
+    if (!activeEl || activeEl.id !== 'typingInput') return;
+    if (!isHindiAutoTypingActive()) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length !== 1) return;
+
+    const mapped = HINDI_INSCRIPT_MAP[e.key];
+    if (!mapped) return;
+
+    e.preventDefault();
+    hindiInscriptSkipNextInput = true;
+    const start = activeEl.selectionStart ?? activeEl.value.length;
+    const end = activeEl.selectionEnd ?? activeEl.value.length;
+    activeEl.value = activeEl.value.slice(0, start) + mapped + activeEl.value.slice(end);
+    activeEl.selectionStart = activeEl.selectionEnd = start + mapped.length;
+    activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+// Ensure startLiveTest and language changes automatically enable Hindi layout
+const _origStartLiveTest = window.startLiveTest || (typeof startLiveTest === 'function' ? startLiveTest : null);
+if (_origStartLiveTest) {
+    window.startLiveTest = function () {
+        const res = _origStartLiveTest.apply(this, arguments);
+        applyHindiAutoLayoutToTextarea();
+        return res;
+    };
+}
+const _origOnLangChange = window.onLanguageFilterChanged || (typeof onLanguageFilterChanged === 'function' ? onLanguageFilterChanged : null);
+if (_origOnLangChange) {
+    window.onLanguageFilterChanged = function () {
+        const res = _origOnLangChange.apply(this, arguments);
+        applyHindiAutoLayoutToTextarea();
+        return res;
+    };
+}
 </script>
 
 </body>
