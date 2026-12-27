@@ -568,11 +568,11 @@
                                 <tr><td class="label">Result ID / Share Link</td><td class="value"><a href="#" id="resLinkShare" onclick="copyResultShareLink(event)" style="color:#2563eb; text-decoration:underline; cursor:pointer;" title="Click to copy shareable link">-</a></td></tr>
                                 <tr><td class="label">Test Duration</td><td class="value" id="resDuration">-</td></tr>
                                 <tr><td class="label">Time Taken</td><td class="value" id="resTimeTaken">-</td></tr>
-                                <tr><td class="label">Total Key Strokes Given</td><td class="value" id="resTotalKeystrokes">0</td></tr>
+                                <tr id="rowTotalKs"><td class="label">Total Key Strokes Given</td><td class="value" id="resTotalKeystrokes">0</td></tr>
                                 <tr><td class="label">Total Words</td><td class="value" id="resTotalWords">0</td></tr>
-                                <tr><td class="label">Typed Key Strokes</td><td class="value" id="resTypedKeystrokes">0</td></tr>
+                                <tr id="rowTypedKs"><td class="label">Typed Key Strokes</td><td class="value" id="resTypedKeystrokes">0</td></tr>
                                 <tr><td class="label">Total Typed Words</td><td class="value" id="resTypedWords">0</td></tr>
-                                <tr><td class="label">Typed Correct Key Strokes</td><td class="value" id="resTypedCorrectKeystrokes" style="color:#16a34a;">0</td></tr>
+                                <tr id="rowCorrectKs"><td class="label">Typed Correct Key Strokes</td><td class="value" id="resTypedCorrectKeystrokes" style="color:#16a34a;">0</td></tr>
                                 <tr><td class="label">Correct Words</td><td class="value" id="resCorrectWords" style="color:#16a34a;">0</td></tr>
                                 <tr><td class="label">Incorrect Words / Omissions</td><td class="value" id="resIncorrectWords">0</td></tr>
                             </tbody>
@@ -582,8 +582,8 @@
                             <thead><tr><th>DESCRIPTION</th><th style="text-align:right;">RESULT</th></tr></thead>
                             <tbody>
                                 <tr><td class="label">Gross Speed (WPM)</td><td class="value" id="resGross">0 WPM</td></tr>
-                                <tr><td class="label">Allowed Mistakes</td><td class="value" id="resAllowedMistakes">0</td></tr>
-                                <tr><td class="label">Penalty</td><td class="value" id="resPenalty">0</td></tr>
+                                <tr id="rowAllowedMistakes"><td class="label">Allowed Mistakes</td><td class="value" id="resAllowedMistakes">0</td></tr>
+                                <tr id="rowPenalty"><td class="label">Penalty</td><td class="value" id="resPenalty">0</td></tr>
                                 <tr><td class="label">Net Speed (WPM)</td><td class="value" id="resNet" style="font-size:16px;">0 WPM</td></tr>
                                 <tr><td class="label">Backspace Count</td><td class="value" id="resBackspaceCount">0</td></tr>
                                 <tr><td class="label">Accuracy (%)</td><td class="value" id="resAccuracy">0%</td></tr>
@@ -764,6 +764,9 @@ let examRulesConfig = JSON.parse(localStorage.getItem('tm_exam_rules_config')) |
     "SSC CGL Typing Test": { 
         English: { allowance: 5, penalty: 10, minWpm: 27, minKeystrokes: 1500, minAcc: 80, accMandatory: "mandatory", wordCalc: "space_based" },
         Hindi: { allowance: 5, penalty: 10, minWpm: 25, minKeystrokes: 1200, minAcc: 80, accMandatory: "mandatory", wordCalc: "mangal_inscript" }
+    },
+    "हिंदी टाइपिंग टेस्ट": {
+        Hindi: { allowance: 0, penalty: 0, minWpm: 20, minKeystrokes: 0, minAcc: 0, accMandatory: "optional", wordCalc: "space_based" }
     }
 };
 
@@ -1676,6 +1679,28 @@ async function finishTest() {
 
     let exactFormulaStr = `Net Speed >= ${minNetWpmReq} WPM, Acc >= ${minAccReq}%, ${rules.allowance}% Mistakes Allowed, Penalty: ${penaltyMultiplier} Words/Mistake`;
 
+    const isHindiPracticeCourse = (course === "हिंदी टाइपिंग टेस्ट") || (lang === "Hindi" && wordCalc === "space_based" && rules.penalty === 0);
+    if (isHindiPracticeCourse) {
+        let hinTarget = activeWords.filter(Boolean);
+        let hinTyped = typedWordsArray.filter(Boolean);
+        let hinCorrect = 0;
+        for (let i = 0; i < Math.min(hinTarget.length, hinTyped.length); i++) {
+            if (hinTarget[i] === hinTyped[i]) hinCorrect++;
+        }
+        totalWordsInOrig = hinTarget.length;
+        totalTypedWordsNum = hinTyped.length;
+        correctWordsNum = hinCorrect;
+        mistakesCount = Math.max(0, totalWordsInOrig - correctWordsNum);
+        allowedMistakes = 0;
+        penaltyWords = 0;
+        grossWpm = Math.round((totalTypedWordsNum / timeSpentMin) * 10) / 10;
+        netWpm = Math.round((Math.max(0, totalTypedWordsNum - mistakesCount) / timeSpentMin) * 10) / 10;
+        accuracy = totalTypedWordsNum > 0 ? Math.round((correctWordsNum / totalTypedWordsNum) * 100 * 10) / 10 : 0;
+        if (accuracy > 100) accuracy = 100;
+        isQualified = netWpm >= (rules.minWpm || 20);
+        exactFormulaStr = `Hindi Space-Based: 1 Mistake = 1 Word, No Penalty, Net Speed >= ${rules.minWpm || 20} WPM`;
+    }
+
     let resultObj = {
         id: randomId, course: course, email: window.loggedInUserEmail || "Guest",
         rawTimestamp: now.toISOString(), time: formattedDate, name: testName,
@@ -1687,7 +1712,10 @@ async function finishTest() {
         typedWordsCount: totalTypedWordsNum, correctWords: correctWordsNum,
         incorrectWords: mistakesCount, gross: grossWpm + " WPM", allowedMistakes: allowedMistakes,
         penalty: penaltyWords, netWpm: netWpm, backspaceCount: backspaceCount, accuracy: accuracy,
-        status: isQualified ? "Qualified" : "Non Qualified", activeWords: activeWords,
+        status: isQualified ? "Qualified" : "Non Qualified",
+        language: lang,
+        wordCalcMode: isHindiPracticeCourse ? "space_based" : wordCalc,
+        activeWords: activeWords,
         typedWordsArray: typedWordsArray, diffList: diffList, typedText: typed
     };
 
@@ -1762,6 +1790,11 @@ function viewSingleResult(index) {
     setVal('resNet', res.netWpm + " WPM");
     setVal('resBackspaceCount', res.backspaceCount);
     setVal('resAccuracy', res.accuracy + "%");
+    let isHindiRes = res.language === "Hindi" || res.wordCalcMode === "space_based";
+    ['rowTotalKs', 'rowTypedKs', 'rowCorrectKs', 'rowAllowedMistakes', 'rowPenalty'].forEach(id => {
+        let tr = document.getElementById(id);
+        if (tr) tr.style.display = isHindiRes ? 'none' : '';
+    });
     
     let statusEl = document.getElementById('resStatus');
     if (statusEl) { statusEl.innerText = res.status; statusEl.style.color = res.status === 'Qualified' ? '#16a34a' : '#dc2626'; }
