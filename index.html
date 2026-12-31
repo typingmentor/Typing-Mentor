@@ -277,14 +277,20 @@
                     <h3>Your Dashboard Overview</h3>
                     
                     <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-left: 5px solid #2563eb; padding: 15px; border-radius: 6px; margin: 15px 0;">
-                        <h4 style="color: #1e40af; margin-bottom: 5px;"><i class="fa-solid fa-trophy"></i> All-Time Highest Performance Record</h4>
-                        <p style="font-size: 14px; color: #334155; margin-bottom: 8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 8px;">
+                            <h4 style="color: #1e40af; margin: 0;"><i class="fa-solid fa-trophy"></i> All-Time Highest Performance Record 😊</h4>
+                            <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
+                                <label for="homeExamFilterSelect" style="font-weight:600; color:#1e3a8a;">Exam:</label>
+                                <select id="homeExamFilterSelect" onchange="updateBestPerformance()" style="padding:4px 8px; border:1px solid #93c5fd; border-radius:5px; background:#ffffff; color:#1e293b; font-weight:600;">
+                                    <option value="__ALL__">All Exams</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p style="font-size: 14px; color: #334155; margin-bottom: 10px;">
                             Net Speed: <b id="bestSpeedDisplay" style="color: #16a34a;">0 WPM</b> | 
                             Accuracy: <b id="bestAccDisplay" style="color: #2563eb;">0%</b>
                         </p>
-                        <p style="font-style: italic; font-size: 13px; color: #475569;" id="motivationQuote">
-                            "सफलता एक दिन में नहीं मिलती, लेकिन ठान लो तो एक दिन जरूर मिलती है! निरंतर अभ्यास ही सफलता की चाबी है।"
-                        </p>
+                        <div id="homeExamHighlights" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;"></div>
                     </div>
 
                     <div class="stats-cards" style="margin-top:15px;">
@@ -550,6 +556,33 @@
                             <tr><td colspan="6" style="text-align:center;">No test attempts found yet.</td></tr>
                         </tbody>
                     </table>
+
+                    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                            <h4 style="margin:0; color:#1e293b;"><i class="fa-solid fa-calendar-days"></i> Date-Wise Test Calendar & Lowest Mistakes 😊</h4>
+                            <button type="button" class="btn-view-result" onclick="toggleDateWiseCalendar()" style="background:#16a34a; padding:6px 14px; font-size:13px;">
+                                <i class="fa-solid fa-calendar-check"></i> Open Date-Wise Calendar
+                            </button>
+                        </div>
+                        <div id="dateWiseCalendarSection" class="hidden">
+                            <div id="todayLowestMistakeBanner" style="margin-bottom:12px;"></div>
+                            <div style="overflow-x:auto;">
+                                <table class="results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Tests Given</th>
+                                            <th>Qualified</th>
+                                            <th>Highest Score (Net WPM)</th>
+                                            <th>Highest Accuracy</th>
+                                            <th>Lowest Mistakes (Click to Open)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dateWiseCalendarBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -646,6 +679,7 @@
                         <button type="button" class="btn-view-result" onclick="restartWrongWordPractice()" style="padding:14px 18px; font-size:14px; background:#475569;">Restart</button>
                     </div>
                     <div id="wwStatusMsg" style="font-size:14px; font-weight:600; color:#334155; min-height:22px;"></div>
+                    <div id="wwCompactResultBox" class="hidden" style="margin-top:10px; padding:10px 14px; background:#f0fdf4; border:1px solid #86efac; border-radius:6px; font-size:14px; color:#14532d; display:flex; gap:16px; flex-wrap:wrap; align-items:center;"></div>
                 </div>
             </div>
 
@@ -1794,11 +1828,146 @@ function updateResultsHistoryTable() {
     `).join('');
 }
 
+function populateHomeExamFilter() {
+    const sel = document.getElementById('homeExamFilterSelect');
+    if (!sel) return;
+    const prev = sel.value || '__ALL__';
+    const exams = new Set();
+    Object.keys(examRulesConfig || {}).forEach(c => exams.add(c));
+    (testHistory || []).forEach(h => { if (h.course) exams.add(h.course); });
+    const sorted = Array.from(exams).sort();
+    sel.innerHTML = '<option value="__ALL__">All Exams</option>' + sorted.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+    if (prev === '__ALL__' || sorted.includes(prev)) sel.value = prev;
+    else if (sorted.includes('BSF HCM Typing Test')) sel.value = 'BSF HCM Typing Test';
+}
+
 function updateBestPerformance() {
+    populateHomeExamFilter();
+    const sel = document.getElementById('homeExamFilterSelect');
+    const selectedExam = sel ? sel.value : '__ALL__';
+    const indexed = (testHistory || []).map((h, idx) => ({ h, idx })).filter(item => {
+        if (selectedExam === '__ALL__') return true;
+        return (item.h.course || 'General Practice') === selectedExam;
+    });
+
     let bestSpeed = 0, bestAcc = 0;
-    testHistory.forEach(h => { if (h.netWpm > bestSpeed) { bestSpeed = h.netWpm; bestAcc = h.accuracy; } });
-    document.getElementById('bestSpeedDisplay').innerText = bestSpeed + " WPM";
-    document.getElementById('bestAccDisplay').innerText = bestAcc + "%";
+    let bestSpeedItem = null, bestAccItem = null, lowestErrItem = null;
+
+    indexed.forEach(item => {
+        const wpm = Number(item.h.netWpm) || 0;
+        const acc = Number(item.h.accuracy) || 0;
+
+        if (!bestSpeedItem || wpm > (Number(bestSpeedItem.h.netWpm) || 0)) bestSpeedItem = item;
+        if (!bestAccItem || acc > (Number(bestAccItem.h.accuracy) || 0)) bestAccItem = item;
+        if (!lowestErrItem || (Number(item.h.incorrectWords) || 999999) < (Number(lowestErrItem.h.incorrectWords) || 999999)) lowestErrItem = item;
+        if (wpm > bestSpeed) { bestSpeed = wpm; bestAcc = acc; }
+    });
+
+    const speedEl = document.getElementById('bestSpeedDisplay');
+    const accEl = document.getElementById('bestAccDisplay');
+    if (speedEl) speedEl.innerText = bestSpeed + " WPM";
+    if (accEl) accEl.innerText = (bestAccItem ? Number(bestAccItem.h.accuracy) || 0 : bestAcc) + "%";
+
+    const box = document.getElementById('homeExamHighlights');
+    if (!box) return;
+    if (!indexed.length) {
+        box.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#475569;">${selectedExam === '__ALL__' ? 'अभी कोई टेस्ट रिकॉर्ड नहीं है।' : selectedExam + ' के लिए अभी कोई टेस्ट रिकॉर्ड नहीं है।'}</div>`;
+        return;
+    }
+
+    const mkCard = (title, mainVal, subText, idx, accent) => `
+        <div onclick="viewSingleResult(${idx})" style="cursor:pointer; background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid ${accent}; border-radius:6px; padding:10px 12px;">
+            <div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">${title}</div>
+            <div style="font-size:17px; font-weight:700; color:#0f172a; margin:2px 0;">${mainVal}</div>
+            <div style="font-size:12px; color:#2563eb; text-decoration:underline; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${subText} (Click to open)</div>
+        </div>
+    `;
+
+    box.innerHTML = [
+        bestSpeedItem ? mkCard('Net Speed Wise', (bestSpeedItem.h.netWpm || 0) + ' WPM', bestSpeedItem.h.name, bestSpeedItem.idx, '#16a34a') : '',
+        bestAccItem ? mkCard('Accuracy Wise', (bestAccItem.h.accuracy || 0) + '%', bestAccItem.h.name, bestAccItem.idx, '#2563eb') : '',
+        lowestErrItem ? mkCard('Lowest Mistakes Wise', (lowestErrItem.h.incorrectWords ?? 0) + ' mistakes', lowestErrItem.h.name, lowestErrItem.idx, '#d97706') : ''
+    ].join('');
+}
+
+function toggleDateWiseCalendar() {
+    const sec = document.getElementById('dateWiseCalendarSection');
+    if (!sec) return;
+    sec.classList.toggle('hidden');
+    if (!sec.classList.contains('hidden')) renderDateWiseCalendar();
+}
+
+function renderDateWiseCalendar() {
+    const tbody = document.getElementById('dateWiseCalendarBody');
+    const banner = document.getElementById('todayLowestMistakeBanner');
+    if (!tbody || !banner) return;
+
+    const toKey = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    };
+
+    const byDay = new Map();
+    const dates = [];
+    (testHistory || []).forEach((h, idx) => {
+        const dt = new Date(h.rawTimestamp || h.time);
+        if (isNaN(dt.getTime())) return;
+        const key = toKey(dt);
+        if (!byDay.has(key)) byDay.set(key, []);
+        byDay.get(key).push({ h, idx });
+        dates.push(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+    });
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayKey = toKey(today);
+    const todayItems = byDay.get(todayKey) || [];
+
+    if (todayItems.length) {
+        const bestToday = [...todayItems].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
+        banner.innerHTML = `<div style="padding:10px 14px; background:#fef3c7; border:1px solid #f59e0b; border-radius:6px; font-size:13px; color:#78350f;">
+            <b>Today (${todayKey}) Lowest Mistakes:</b>
+            <button type="button" class="btn-view-result" style="margin-left:8px; background:#d97706;" onclick="viewSingleResult(${bestToday.idx})">
+                ${bestToday.h.name} (${bestToday.h.incorrectWords ?? 0} mistakes)
+            </button>
+        </div>`;
+    } else {
+        banner.innerHTML = `<div style="padding:10px 14px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; color:#475569;">
+            <b>Today (${todayKey}) Lowest Mistakes:</b> —
+        </div>`;
+    }
+
+    if (!dates.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">—</td></tr>`;
+        return;
+    }
+
+    dates.sort((a, b) => a - b);
+    const start = dates[0];
+    const rows = [];
+    for (let cur = new Date(start); cur <= today; cur.setDate(cur.getDate() + 1)) {
+        const key = toKey(cur);
+        const list = byDay.get(key) || [];
+        if (!list.length) {
+            rows.push(`<tr><td>${key}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`);
+            continue;
+        }
+        const qual = list.filter(x => x.h.status === 'Qualified').length;
+        const maxWpm = Math.max(...list.map(x => Number(x.h.netWpm) || 0));
+        const maxAcc = Math.max(...list.map(x => Number(x.h.accuracy) || 0));
+        const low = [...list].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
+        rows.push(`<tr>
+            <td><b>${key}</b></td>
+            <td>${list.length}</td>
+            <td>${qual}</td>
+            <td><b>${maxWpm} WPM</b></td>
+            <td>${maxAcc}%</td>
+            <td><button type="button" class="btn-view-result" onclick="viewSingleResult(${low.idx})">${low.h.name} (${low.h.incorrectWords ?? 0})</button></td>
+        </tr>`);
+    }
+    tbody.innerHTML = rows.reverse().join('');
 }
 
 function viewSingleResult(index) {
@@ -2018,6 +2187,9 @@ function openWrongWordPractice() {
     wwQueue = built.queue;
     wwBaseUniqueCount = built.uniqueCount;
     wwIndex = 0;
+    window.wwStartTimeMs = Date.now();
+    const wwBoxInit = document.getElementById('wwCompactResultBox');
+    if (wwBoxInit) { wwBoxInit.classList.add('hidden'); wwBoxInit.innerHTML = ''; }
     switchTab('wrongWordPracticeView');
     renderWrongWordPractice();
     const inp = document.getElementById('wwInputBox');
@@ -2028,6 +2200,9 @@ function restartWrongWordPractice() {
     if (!wwQueue.length) return;
     wwQueue.forEach(item => { item.done = false; });
     wwIndex = 0;
+    window.wwStartTimeMs = Date.now();
+    const wwBoxRestart = document.getElementById('wwCompactResultBox');
+    if (wwBoxRestart) { wwBoxRestart.classList.add('hidden'); wwBoxRestart.innerHTML = ''; }
     renderWrongWordPractice();
     const inp = document.getElementById('wwInputBox');
     if (inp) { inp.value = ""; inp.focus(); }
@@ -2083,6 +2258,13 @@ document.addEventListener('keydown', function(e) {
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
                     statusEl.innerText = "🎉 बहुत बढ़िया! सभी 3x राउंड पूरे हो गए।";
+                }
+                const wwBox = document.getElementById('wwCompactResultBox');
+                if (wwBox) {
+                    const sec = Math.max(1, Math.round((Date.now() - (window.wwStartTimeMs || Date.now())) / 1000));
+                    const wpm = Math.round((wwQueue.length / (sec / 60)) * 10) / 10;
+                    wwBox.classList.remove('hidden');
+                    wwBox.innerHTML = `<span><b>Speed:</b> ${wpm} WPM</span><span><b>Words:</b> ${wwQueue.length}/${wwQueue.length}</span><span><b>Time:</b> ${sec}s</span>`;
                 }
             } else {
                 if (statusEl) {
