@@ -266,6 +266,9 @@
                 <li class="menu-item" id="menu-results" onclick="switchTab('resultsHistoryView', this)">
                     <i class="fa-solid fa-square-poll-vertical"></i> My Test Results
                 </li>
+                <li class="menu-item" id="menu-calendar" onclick="switchTab('dateWiseView', this)">
+                    <i class="fa-solid fa-calendar-days"></i> Date-Wise Calendar
+                </li>
                 <li class="menu-item" onclick="switchTab('learnView', this)">
                     <i class="fa-solid fa-book-open"></i> Learn Typing
                 </li>
@@ -564,32 +567,37 @@
                         </tbody>
                     </table>
 
-                    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-                            <h4 style="margin:0; color:#1e293b;"><i class="fa-solid fa-calendar-days"></i> Date-Wise Test Calendar & Lowest Mistakes 😊</h4>
-                            <button type="button" class="btn-view-result" onclick="toggleDateWiseCalendar()" style="background:#16a34a; padding:6px 14px; font-size:13px;">
-                                <i class="fa-solid fa-calendar-check"></i> Open Date-Wise Calendar
-                            </button>
-                        </div>
-                        <div id="dateWiseCalendarSection" class="hidden">
-                            <div id="todayLowestMistakeBanner" style="margin-bottom:12px;"></div>
-                            <div style="overflow-x:auto;">
-                                <table class="results-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Tests Given</th>
-                                            <th>Qualified</th>
-                                            <th>Highest Score (Net WPM)</th>
-                                            <th>Highest Accuracy</th>
-                                            <th>Lowest Mistakes</th>
-                                            <th>Best Test Name</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="dateWiseCalendarBody"></tbody>
-                                </table>
-                            </div>
+                </div>
+            </div>
+
+            <!-- 5B. DATE-WISE TEST CALENDAR VIEW -->
+            <div id="dateWiseView" class="view-section">
+                <div class="card">
+                    <h3>Date-Wise Test Calendar & Lowest Mistakes 😊</h3>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 12px;">तारीख के अनुसार अपने टेस्ट, क्वालिफाइड संख्या, बेस्ट स्कोर और सबसे कम गलतियाँ देखें।</p>
+                    <div style="margin-bottom: 12px;">
+                        <button type="button" class="btn-view-result" onclick="toggleDateWiseCalendar()" style="background:#16a34a; padding:8px 16px; font-size:13px;">
+                            <i class="fa-solid fa-calendar-check"></i> Open Date-Wise Calendar
+                        </button>
+                    </div>
+                    <div id="dateWiseCalendarSection" class="hidden">
+                        <div id="todayLowestMistakeBanner" style="margin-bottom:12px;"></div>
+                        <div style="overflow-x:auto;">
+                            <table class="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Tests Given</th>
+                                        <th>Qualified</th>
+                                        <th>Highest Score (Net WPM)</th>
+                                        <th>Highest Accuracy</th>
+                                        <th>Lowest Mistakes</th>
+                                        <th>Best Test Name</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dateWiseCalendarBody"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -1008,6 +1016,10 @@ function switchTab(tabId, clickedElement) {
     if(tabId === 'homeView') updateBestPerformance();
     if(tabId === 'examsView') updateAllExamsViewList();
     if(tabId === 'adminView') renderAdminDeleteList();
+    if(tabId === 'dateWiseView') {
+        const sec = document.getElementById('dateWiseCalendarSection');
+        if (sec && !sec.classList.contains('hidden')) renderDateWiseCalendar();
+    }
 }
 
 function applyFontSize() {
