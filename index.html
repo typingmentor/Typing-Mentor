@@ -118,6 +118,13 @@
         .text-display span.incorrect { color: #dc2626; background: #fee2e2; text-decoration: none !important; }
         .text-display span.current { background: #bae6fd; text-decoration: none !important; font-weight: bold; border-radius: 3px; padding: 0 2px; }
 
+        /* WRONG WORD DRILL LETTER-BY-LETTER HIGHLIGHT (SEPARATE FROM MAIN TEST) */
+        .ww-active-word { font-weight: 700; padding: 1px 3px; border-radius: 4px; background: #f8fafc; border: 1px solid #cbd5e1; }
+        .ww-char-done { color: #16a34a; }
+        .ww-char-current { background: #f59e0b; color: #0f172a; font-weight: 800; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 1px #b45309; }
+        .ww-char-pending { color: #334155; }
+        .ww-char-wrong { background: #fee2e2 !important; color: #dc2626 !important; box-shadow: 0 0 0 1px #dc2626 !important; }
+
         textarea.type-area { width: 100%; flex: 1; min-height: 220px; padding: 15px; border: 1px solid #d1d5db; border-radius: 6px; resize: none; outline: none; font-size: 18px; line-height: 1.6; }
 
         table.results-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -286,6 +293,7 @@
                                 </select>
                             </div>
                         </div>
+                        <p style="font-size: 13px; color: #475569; margin-bottom: 6px;">(Minimum 7 minutes typing required to count in All-Time records)</p>
                         <p style="font-size: 14px; color: #334155; margin-bottom: 10px;">
                             Net Speed: <b id="bestSpeedDisplay" style="color: #16a34a;">0 WPM</b> | 
                             Accuracy: <b id="bestAccDisplay" style="color: #2563eb;">0%</b>
@@ -401,7 +409,6 @@
                     <h3><i class="fa-solid fa-sliders"></i> Exam Rules & Customization Settings</h3>
                     <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">नया कोर्स यहाँ 'Add On' से जोड़ें और जिस परीक्षा के नियम बदलना चाहें उसे सेलेक्ट करें:</p>
                     
-                    <!-- ADD NEW COURSE (ADD ON) SECTION -->
                     <div style="background: #eff6ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #bfdbfe;">
                         <label style="color:#1e3a8a; font-size:13px; font-weight: bold;"><i class="fa-solid fa-plus-circle"></i> Add New Course (Add On):</label>
                         <div style="display:flex; gap:10px; margin-top:5px;">
@@ -575,7 +582,9 @@
                                             <th>Qualified</th>
                                             <th>Highest Score (Net WPM)</th>
                                             <th>Highest Accuracy</th>
-                                            <th>Lowest Mistakes (Click to Open)</th>
+                                            <th>Lowest Mistakes</th>
+                                            <th>Best Test Name</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody id="dateWiseCalendarBody"></tbody>
@@ -675,7 +684,7 @@
                     <div id="wwParagraphBox" class="text-display" style="height:180px; font-size:18px; line-height:2.0;"></div>
 
                     <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-                        <input type="text" id="wwInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="सही शब्द टाइप करके Space दबाएं (गलत शब्द पर आगे नहीं बढ़ेगा)..." style="flex:1; padding:14px; border:2px solid #2563eb; border-radius:6px; font-size:18px; outline:none;">
+                        <input type="text" id="wwInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="अक्षर-दर-अक्षर सही टाइप करें, पूरा होने पर Space दबाएं..." style="flex:1; padding:14px; border:2px solid #f59e0b; border-radius:6px; font-size:18px; outline:none;">
                         <button type="button" class="btn-view-result" onclick="restartWrongWordPractice()" style="padding:14px 18px; font-size:14px; background:#475569;">Restart</button>
                     </div>
                     <div id="wwStatusMsg" style="font-size:14px; font-weight:600; color:#334155; min-height:22px;"></div>
@@ -736,6 +745,18 @@
     </div>
 
 <script>
+const MIN_RECORD_SECONDS = 420; // 7 minutes minimum to count in All-Time records
+
+function getTimeSpentSeconds(h) {
+    if (!h) return 0;
+    if (typeof h.timeSpentSec === 'number' && !isNaN(h.timeSpentSec)) return h.timeSpentSec;
+    if (typeof h.timeTaken === 'string') {
+        const m = h.timeTaken.match(/(\d+)\s*mins?\s*:\s*(\d+)\s*secs?/i);
+        if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+    return 0;
+}
+
 let activeWords = [];
 let totalTimeSec = 300;
 let timeLeft = 300;
@@ -1379,15 +1400,27 @@ function startLiveTest() {
     let pBox = document.getElementById('paragraphBox');
     let paperModeToggle = document.getElementById('setPaperMode');
     let isPaperMode = paperModeToggle ? paperModeToggle.checked : false;
+    let highlightToggle = document.getElementById('setHighlight');
+    let isHighlightEnabled = highlightToggle ? Boolean(highlightToggle.checked) : true;
 
     if (pBox) {
         if (isPaperMode) {
-            let firstLineWords = activeWords.slice(0, 9).join(' ');
-            pBox.innerHTML = `<div style="font-weight:bold; color:#1e293b; margin-bottom:5px; font-size:15px;"><i class="fa-solid fa-file-lines"></i> ${testObj.title} (Paper Mode Active)</div><div style="font-size:17px; color:#334155; line-height:1.6;">${firstLineWords} ...</div>`;
+            let previewText = "";
+            if (activeWords.length > 14) {
+                let firstWords = activeWords.slice(0, 9).join(' ');
+                let lastWords = activeWords.slice(-5).join(' ');
+                previewText = `${firstWords} ... ${lastWords}`;
+            } else {
+                previewText = activeWords.join(' ');
+            }
+            pBox.innerHTML = `<div style="font-weight:bold; color:#1e293b; margin-bottom:5px; font-size:15px;"><i class="fa-solid fa-file-lines"></i> ${testObj.title} (Paper Mode Active)</div><div style="font-size:17px; color:#334155; line-height:1.6;">${previewText}</div>`;
         } else {
             pBox.innerHTML = activeWords.map((w, i) => `<span id="w-${i}">${w}</span>`).join(' ');
-            let firstSpan = document.getElementById('w-0');
-            if (firstSpan) firstSpan.classList.add('current');
+            // ONLY highlight w-0 if Highlight Typing Words toggle is ON
+            if (isHighlightEnabled) {
+                let firstSpan = document.getElementById('w-0');
+                if (firstSpan) firstSpan.classList.add('current');
+            }
             pBox.scrollTop = 0;
         }
     }
@@ -1449,7 +1482,7 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-/* EXACT ONE-LINE STEP AUTO-SCROLL LOGIC FIXED */
+/* EXACT ONE-LINE STEP AUTO-SCROLL LOGIC */
 document.addEventListener('input', function(e) {
     if (e.target && e.target.id === 'typingInput') {
         if (!isTimerStarted && e.target.value.length > 0) {
@@ -1463,7 +1496,7 @@ document.addEventListener('input', function(e) {
         let activeIdx = typedWords.length - 1;
 
         let highlightEl = document.getElementById('setHighlight');
-        let highlight = highlightEl ? highlightEl.checked : true;
+        let highlight = highlightEl ? Boolean(highlightEl.checked) : true;
         let paperModeToggle = document.getElementById('setPaperMode');
         let isPaperMode = paperModeToggle ? paperModeToggle.checked : false;
 
@@ -1481,7 +1514,6 @@ document.addEventListener('input', function(e) {
                 }
             });
 
-            // RELIABLE RE-ENGINEERED STEP SCROLL LOGIC
             let autoScrollToggle = document.getElementById('setAutoScroll');
             let isAutoScroll = autoScrollToggle ? autoScrollToggle.checked : true;
 
@@ -1492,16 +1524,12 @@ document.addEventListener('input', function(e) {
                 if (activeSpan && pBox) {
                     let boxRect = pBox.getBoundingClientRect();
                     let spanRect = activeSpan.getBoundingClientRect();
-                    
-                    // कैलकुलेट करें कि स्पैन बॉक्स की टॉप सीमा से कितना नीचे है
                     let relativeSpanTop = spanRect.top - boxRect.top + pBox.scrollTop;
                     let targetMiddle = (pBox.clientHeight / 2) - (activeSpan.offsetHeight / 2);
 
-                    // जब वर्ड मिडल लाइन तक पहुँचेगा तभी 1-1 लाइन स्मूथ स्क्रॉल करेगा
                     if (relativeSpanTop > targetMiddle) {
                         pBox.scrollTop = relativeSpanTop - targetMiddle;
                     } else if (spanRect.top < boxRect.top) {
-                        // बैकस्पेस करने पर ऊपर ले जाने के लिए
                         pBox.scrollTop = relativeSpanTop - 20;
                     }
                 }
@@ -1779,6 +1807,7 @@ async function finishTest() {
         rawTimestamp: now.toISOString(), time: formattedDate, name: testName,
         duration: Math.floor(totalTimeSec / 60) + " mins", 
         timeTaken: exactTimeTakenStr,
+        timeSpentSec: timeSpentSec,
         formula: exactFormulaStr,
         totalKeystrokes: totalKeystrokesInOrig, totalWords: totalWordsInOrig,
         typedKeystrokes: typedKeystrokes, typedCorrectKeystrokes: correctKeystrokesCount,
@@ -1845,9 +1874,11 @@ function updateBestPerformance() {
     populateHomeExamFilter();
     const sel = document.getElementById('homeExamFilterSelect');
     const selectedExam = sel ? sel.value : '__ALL__';
+
+    // Only include attempts with at least 7 minutes (420 seconds) of typing
     const indexed = (testHistory || []).map((h, idx) => ({ h, idx })).filter(item => {
-        if (selectedExam === '__ALL__') return true;
-        return (item.h.course || 'General Practice') === selectedExam;
+        if (selectedExam !== '__ALL__' && (item.h.course || 'General Practice') !== selectedExam) return false;
+        return getTimeSpentSeconds(item.h) >= MIN_RECORD_SECONDS;
     });
 
     let bestSpeed = 0, bestAcc = 0;
@@ -1871,7 +1902,7 @@ function updateBestPerformance() {
     const box = document.getElementById('homeExamHighlights');
     if (!box) return;
     if (!indexed.length) {
-        box.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#475569;">${selectedExam === '__ALL__' ? 'अभी कोई टेस्ट रिकॉर्ड नहीं है।' : selectedExam + ' के लिए अभी कोई टेस्ट रिकॉर्ड नहीं है।'}</div>`;
+        box.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#475569;">${selectedExam === '__ALL__' ? 'कम से कम 7 मिनट के कोई टेस्ट रिकॉर्ड अभी उपलब्ध नहीं हैं।' : selectedExam + ' के लिए कम से कम 7 मिनट का कोई टेस्ट रिकॉर्ड अभी उपलब्ध नहीं है।'}</div>`;
         return;
     }
 
@@ -1924,23 +1955,22 @@ function renderDateWiseCalendar() {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayKey = toKey(today);
     const todayItems = byDay.get(todayKey) || [];
+    const todayEligible = todayItems.filter(x => getTimeSpentSeconds(x.h) >= MIN_RECORD_SECONDS);
 
-    if (todayItems.length) {
-        const bestToday = [...todayItems].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
-        banner.innerHTML = `<div style="padding:10px 14px; background:#fef3c7; border:1px solid #f59e0b; border-radius:6px; font-size:13px; color:#78350f;">
-            <b>Today (${todayKey}) Lowest Mistakes:</b>
-            <button type="button" class="btn-view-result" style="margin-left:8px; background:#d97706;" onclick="viewSingleResult(${bestToday.idx})">
-                ${bestToday.h.name} (${bestToday.h.incorrectWords ?? 0} mistakes)
-            </button>
+    if (todayEligible.length) {
+        const bestToday = [...todayEligible].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
+        banner.innerHTML = `<div style="padding:10px 14px; background:#fef3c7; border:1px solid #f59e0b; border-radius:6px; font-size:13px; color:#78350f; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div><b>Today (${todayKey}) Lowest Mistakes:</b> <span style="font-size:15px; font-weight:bold; color:#b45309;">${bestToday.h.incorrectWords ?? 0} mistakes</span> in <b>${bestToday.h.name}</b></div>
+            <button type="button" class="btn-view-result" style="background:#d97706;" onclick="viewSingleResult(${bestToday.idx})"><i class="fa-solid fa-eye"></i> View Result</button>
         </div>`;
     } else {
         banner.innerHTML = `<div style="padding:10px 14px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; color:#475569;">
-            <b>Today (${todayKey}) Lowest Mistakes:</b> —
+            <b>Today (${todayKey}) Lowest Mistakes:</b> — (Min 7 mins test required)
         </div>`;
     }
 
     if (!dates.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">—</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">—</td></tr>`;
         return;
     }
 
@@ -1951,21 +1981,38 @@ function renderDateWiseCalendar() {
         const key = toKey(cur);
         const list = byDay.get(key) || [];
         if (!list.length) {
-            rows.push(`<tr><td>${key}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`);
+            rows.push(`<tr><td>${key}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`);
             continue;
         }
         const qual = list.filter(x => x.h.status === 'Qualified').length;
+        const eligible = list.filter(x => getTimeSpentSeconds(x.h) >= MIN_RECORD_SECONDS);
         const maxWpm = Math.max(...list.map(x => Number(x.h.netWpm) || 0));
         const maxAcc = Math.max(...list.map(x => Number(x.h.accuracy) || 0));
-        const low = [...list].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
-        rows.push(`<tr>
-            <td><b>${key}</b></td>
-            <td>${list.length}</td>
-            <td>${qual}</td>
-            <td><b>${maxWpm} WPM</b></td>
-            <td>${maxAcc}%</td>
-            <td><button type="button" class="btn-view-result" onclick="viewSingleResult(${low.idx})">${low.h.name} (${low.h.incorrectWords ?? 0})</button></td>
-        </tr>`);
+
+        if (eligible.length) {
+            const low = [...eligible].sort((a, b) => (Number(a.h.incorrectWords) || 999999) - (Number(b.h.incorrectWords) || 999999))[0];
+            rows.push(`<tr>
+                <td><b>${key}</b></td>
+                <td>${list.length}</td>
+                <td>${qual}</td>
+                <td><b>${maxWpm} WPM</b></td>
+                <td>${maxAcc}%</td>
+                <td><b style="color:#d97706;">${low.h.incorrectWords ?? 0} mistakes</b></td>
+                <td>${low.h.name}</td>
+                <td><button type="button" class="btn-view-result" onclick="viewSingleResult(${low.idx})"><i class="fa-solid fa-eye"></i> View</button></td>
+            </tr>`);
+        } else {
+            rows.push(`<tr>
+                <td><b>${key}</b></td>
+                <td>${list.length}</td>
+                <td>${qual}</td>
+                <td><b>${maxWpm} WPM</b></td>
+                <td>${maxAcc}%</td>
+                <td>—</td>
+                <td style="font-size:12px; color:#64748b;">Min 7m required</td>
+                <td>—</td>
+            </tr>`);
+        }
     }
     tbody.innerHTML = rows.reverse().join('');
 }
@@ -2100,7 +2147,6 @@ document.addEventListener('keydown', function (e) {
     activeEl.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
-// Ensure startLiveTest and language changes automatically enable Hindi layout
 const _origStartLiveTest = window.startLiveTest || (typeof startLiveTest === 'function' ? startLiveTest : null);
 if (_origStartLiveTest) {
     window.startLiveTest = function () {
@@ -2121,6 +2167,8 @@ if (_origOnLangChange) {
 let wwQueue = [];
 let wwBaseUniqueCount = 0;
 let wwIndex = 0;
+let wwCharIndex = 0;
+let wwLastCharWrong = false;
 let wwCurrentResultIndex = 0;
 
 function trackCurrentResultIndex(idx) {
@@ -2154,7 +2202,6 @@ function buildWeightedWrongWordQueue(res) {
     const uniqueWords = Array.from(freqMap.keys());
     if (uniqueWords.length === 0) return { queue: [], uniqueCount: 0 };
 
-    // Base words + extra boost for repeatedly missed words (e.g., 2+ errors get +2 extra copies)
     const roundPool = [];
     uniqueWords.forEach(w => {
         const count = freqMap.get(w) || 1;
@@ -2165,7 +2212,6 @@ function buildWeightedWrongWordQueue(res) {
         }
     });
 
-    // Repeat the weighted pool 3 times (e.g. 18 -> 3x rounds)
     const queue = [];
     for (let r = 1; r <= 3; r++) {
         roundPool.forEach(entry => {
@@ -2187,9 +2233,13 @@ function openWrongWordPractice() {
     wwQueue = built.queue;
     wwBaseUniqueCount = built.uniqueCount;
     wwIndex = 0;
+    wwCharIndex = 0;
+    wwLastCharWrong = false;
     window.wwStartTimeMs = Date.now();
     const wwBoxInit = document.getElementById('wwCompactResultBox');
     if (wwBoxInit) { wwBoxInit.classList.add('hidden'); wwBoxInit.innerHTML = ''; }
+    const statusEl = document.getElementById('wwStatusMsg');
+    if (statusEl) statusEl.innerText = '';
     switchTab('wrongWordPracticeView');
     renderWrongWordPractice();
     const inp = document.getElementById('wwInputBox');
@@ -2200,9 +2250,13 @@ function restartWrongWordPractice() {
     if (!wwQueue.length) return;
     wwQueue.forEach(item => { item.done = false; });
     wwIndex = 0;
+    wwCharIndex = 0;
+    wwLastCharWrong = false;
     window.wwStartTimeMs = Date.now();
     const wwBoxRestart = document.getElementById('wwCompactResultBox');
     if (wwBoxRestart) { wwBoxRestart.classList.add('hidden'); wwBoxRestart.innerHTML = ''; }
+    const statusEl = document.getElementById('wwStatusMsg');
+    if (statusEl) statusEl.innerText = '';
     renderWrongWordPractice();
     const inp = document.getElementById('wwInputBox');
     if (inp) { inp.value = ""; inp.focus(); }
@@ -2223,11 +2277,21 @@ function renderWrongWordPractice() {
     if (progEl) progEl.innerText = `${wwIndex} / ${wwQueue.length}`;
 
     box.innerHTML = wwQueue.map((item, idx) => {
-        let cls = "";
-        if (idx < wwIndex) cls = "correct";
-        else if (idx === wwIndex) cls = "current";
         const titleAttr = item.isBoost ? ' title="Repeated mistake boost"' : '';
-        return `<span id="ww-${idx}" class="${cls}"${titleAttr}>${item.word}</span>`;
+        if (idx < wwIndex) {
+            return `<span id="ww-${idx}" class="correct"${titleAttr}>${item.word}</span>`;
+        } else if (idx === wwIndex) {
+            const charsHtml = Array.from(item.word).map((ch, cIdx) => {
+                if (cIdx < wwCharIndex) return `<span class="ww-char-done">${ch}</span>`;
+                if (cIdx === wwCharIndex) {
+                    const wrongCls = wwLastCharWrong ? ' ww-char-wrong' : '';
+                    return `<span class="ww-char-current${wrongCls}">${ch}</span>`;
+                }
+                return `<span class="ww-char-pending">${ch}</span>`;
+            }).join('');
+            return `<span id="ww-${idx}" class="ww-active-word"${titleAttr}>${charsHtml}</span>`;
+        }
+        return `<span id="ww-${idx}"${titleAttr}>${item.word}</span>`;
     }).join(' ');
 
     const activeSpan = document.getElementById(`ww-${wwIndex}`);
@@ -2242,16 +2306,32 @@ function renderWrongWordPractice() {
 document.addEventListener('keydown', function(e) {
     const activeEl = document.activeElement;
     if (!activeEl || activeEl.id !== 'wwInputBox') return;
+    if (!wwQueue.length || wwIndex >= wwQueue.length) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const expected = wwQueue[wwIndex].word;
+    const statusEl = document.getElementById('wwStatusMsg');
+
+    // Backspace: step back one character inside current word
+    if (e.key === 'Backspace') {
+        if (wwCharIndex > 0) {
+            wwCharIndex--;
+            wwLastCharWrong = false;
+            activeEl.value = expected.slice(0, wwCharIndex);
+            renderWrongWordPractice();
+        }
+        e.preventDefault();
+        return;
+    }
+
+    // Space: only advance when the entire word is typed correctly
     if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
-        if (!wwQueue.length || wwIndex >= wwQueue.length) return;
-        const expected = wwQueue[wwIndex].word;
-        const typed = activeEl.value.trim();
-        const statusEl = document.getElementById('wwStatusMsg');
-
-        if (typed === expected) {
+        if (wwCharIndex >= expected.length) {
             wwQueue[wwIndex].done = true;
             wwIndex++;
+            wwCharIndex = 0;
+            wwLastCharWrong = false;
             activeEl.value = "";
             if (wwIndex >= wwQueue.length) {
                 renderWrongWordPractice();
@@ -2269,16 +2349,51 @@ document.addEventListener('keydown', function(e) {
             } else {
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
-                    statusEl.innerText = `सही: "${expected}" — अगले शब्द पर बढ़ें।`;
+                    statusEl.innerText = `सही: "${expected}" — अगला शब्द टाइप करें।`;
                 }
                 renderWrongWordPractice();
             }
         } else {
-            const span = document.getElementById(`ww-${wwIndex}`);
-            if (span) span.className = 'incorrect';
+            wwLastCharWrong = true;
+            renderWrongWordPractice();
             if (statusEl) {
                 statusEl.style.color = '#dc2626';
-                statusEl.innerText = `गलत शब्द! आगे बढ़ने के लिए बिल्कुल "${expected}" टाइप करें।`;
+                statusEl.innerText = `पहले '${expected[wwCharIndex]}' टाइप करें, अभी शब्द पूरा नहीं हुआ है!`;
+            }
+        }
+        return;
+    }
+
+    // Letter-by-letter strict lock
+    if (e.key.length === 1) {
+        e.preventDefault();
+        if (wwCharIndex >= expected.length) {
+            if (statusEl) {
+                statusEl.style.color = '#2563eb';
+                statusEl.innerText = "पूरा शब्द टाइप हो गया — अब Space दबाएँ!";
+            }
+            return;
+        }
+        const expectedChar = expected[wwCharIndex];
+        if (e.key === expectedChar) {
+            wwCharIndex++;
+            wwLastCharWrong = false;
+            activeEl.value = expected.slice(0, wwCharIndex);
+            renderWrongWordPractice();
+            if (wwCharIndex >= expected.length) {
+                if (statusEl) {
+                    statusEl.style.color = '#16a34a';
+                    statusEl.innerText = `बहुत अच्छे! अब Space दबाएँ।`;
+                }
+            } else {
+                if (statusEl) statusEl.innerText = "";
+            }
+        } else {
+            wwLastCharWrong = true;
+            renderWrongWordPractice();
+            if (statusEl) {
+                statusEl.style.color = '#dc2626';
+                statusEl.innerText = `गलत अक्षर! आगे बढ़ने के लिए '${expectedChar}' दबाएँ।`;
             }
         }
     }
