@@ -200,7 +200,7 @@
         <div class="modal-card">
             <button class="close-modal-btn" onclick="closeLoginModal()">&times;</button>
             <h3 style="margin-bottom: 10px;">Typing Mentor Login</h3>
-            <p style="font-size: 12px; color:#64748b; margin-bottom: 20px;">अपने गूगल अकाउंट से सुरक्षित लॉगिन करें।</p>
+            <p style="font-size: 12px; color:#64748b; margin-bottom: 20px;">Sign in securely with your Google account.</p>
             <button class="google-btn" onclick="handleGoogleLogin()"><i class="fa-brands fa-google"></i> Sign in with Google</button>
         </div>
     </div>
@@ -210,10 +210,10 @@
         <div class="test-modal-card">
             <button class="close-modal-btn" onclick="closeTestModal()">&times;</button>
             <h3 style="margin-bottom: 5px;"><i class="fa-solid fa-file-lines"></i> Select a Test</h3>
-            <p style="font-size: 12px; color: #64748b; margin-bottom: 10px;">नीचे दिए गए टेस्ट्स में से अपना अभ्यास टेस्ट चुनें। (जो टेस्ट दे चुके हैं उन पर ✔ टिक लगा है)</p>
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 10px;">Select your practice test from the list below. (Attempted tests are marked with ✔)</p>
             
             <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;">
-                <input type="text" id="modalSearchInput" placeholder="टेस्ट सर्च करें (जैसे: 1 या BSF)..." oninput="renderTestCardsModal()" style="flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+                <input type="text" id="modalSearchInput" placeholder="Search tests (e.g., 1 or BSF)..." oninput="renderTestCardsModal()" style="flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
                 <label style="font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600;">
                     <input type="checkbox" id="unattemptedOnlyCheck" onchange="renderTestCardsModal()" style="width: 16px; height: 16px;"> Unattempted Only
                 </label>
@@ -320,14 +320,14 @@
                     <div class="card" style="text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center;">
                         <i class="fa-brands fa-telegram" style="font-size:45px; color:#2563eb; margin-bottom:10px;"></i>
                         <h3>Join Community Support</h3>
-                        <p style="font-size:13px; color:#64748b; margin:10px 0;">किसी भी समस्या या चर्चा के लिए हमारे आधिकारिक टेलीग्राम ग्रुप से जुड़ें।</p>
+                        <p style="font-size:13px; color:#64748b; margin:10px 0;">Join our official Telegram group for help and discussions.</p>
                         <a href="https://t.me/+BRkqWkRoos81NTA1" target="_blank" class="start-btn" style="text-decoration:none; display:inline-block; width:auto; padding:10px 25px; background:#2563eb;"><i class="fa-brands fa-telegram"></i> Join Telegram Group</a>
                     </div>
 
                     <div class="support-box card">
                         <i class="fa-solid fa-hand-holding-dollar" style="font-size:35px; color:#16a34a; margin-bottom:8px;"></i>
                         <h4 style="margin-bottom:5px;">Query for Support & Donate</h4>
-                        <p style="font-size:12px; color:#64748b; margin-bottom:10px;">पोर्टल को निःशुल्क और बेहतर बनाए रखने के लिए स्वेच्छा से सहयोग करें।</p>
+                        <p style="font-size:12px; color:#64748b; margin-bottom:10px;">Support the portal voluntarily to keep it free and improving.</p>
                         <img src="21079.png" onerror="this.onerror=null; this.src='21079.jpg'; this.onerror=function(){this.src='21079.jpeg';};" alt="Support QR Code" style="width:130px; height:130px; object-fit:contain; border:1px solid #cbd5e1; border-radius:6px; padding:4px; background:#fff;">
                         <p style="font-size:11px; color:#94a3b8; margin-top:5px;">Scan & Support Typing Mentor</p>
                     </div>
@@ -356,7 +356,7 @@
                             <div class="form-group">
                                 <label><i class="fa-solid fa-file-lines"></i> Select Test:</label>
                                 <div style="display: flex; gap: 8px;">
-                                    <input type="text" id="selectedTestDisplayBox" readonly placeholder="यहाँ क्लिक करके टेस्ट चुनें..." style="background:#fff; cursor:pointer;" onclick="openTestModal()">
+                                    <input type="text" id="selectedTestDisplayBox" readonly placeholder="Click here to select a test..." style="background:#fff; cursor:pointer;" onclick="openTestModal()">
                                     <button class="btn-view-result" type="button" onclick="openTestModal()" style="padding: 0 15px;"><i class="fa-solid fa-folder-open"></i> Browse</button>
                                 </div>
                                 <input type="hidden" id="testSelectHiddenIndex" value="0">
@@ -410,12 +410,12 @@
             <div id="rulesView" class="view-section">
                 <div class="card">
                     <h3><i class="fa-solid fa-sliders"></i> Exam Rules & Customization Settings</h3>
-                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">नया कोर्स यहाँ 'Add On' से जोड़ें और जिस परीक्षा के नियम बदलना चाहें उसे सेलेक्ट करें:</p>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Add a new course using 'Add On' below and select the exam whose rules you want to customize:</p>
                     
                     <div style="background: #eff6ff; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #bfdbfe;">
                         <label style="color:#1e3a8a; font-size:13px; font-weight: bold;"><i class="fa-solid fa-plus-circle"></i> Add New Course (Add On):</label>
                         <div style="display:flex; gap:10px; margin-top:5px;">
-                            <input type="text" id="newCourseAddInput" placeholder="नया कोर्स नाम दर्ज करें (जैसे: RRB NTPC Typing Test)..." style="flex:1; padding:8px; border:1px solid #93c5fd; border-radius:4px; font-size:14px;">
+                            <input type="text" id="newCourseAddInput" placeholder="Enter new course name (e.g., RRB NTPC Typing Test)..." style="flex:1; padding:8px; border:1px solid #93c5fd; border-radius:4px; font-size:14px;">
                             <button class="btn-view-result" onclick="addNewCourseAddOn()" style="background:#16a34a; padding: 0 20px;"><i class="fa-solid fa-plus"></i> Add On</button>
                         </div>
                     </div>
@@ -481,12 +481,12 @@
             <!-- ADMIN VIEW -->
             <div id="adminView" class="view-section">
                 <div class="card">
-                    <h3>📥 नया टेस्ट / पैराग्राफ अपलोड करें</h3>
-                    <p style="font-size:13px; color:#6b7280; margin-bottom:15px;">मौजूदा कोर्स में नया टेस्ट पैराग्राफ अपलोड करें (पैराग्राफ अनिवार्य है):</p>
+                    <h3>📥 Upload New Test / Paragraph</h3>
+                    <p style="font-size:13px; color:#6b7280; margin-bottom:15px;">Upload a new test paragraph into an existing course (paragraph is mandatory):</p>
                     
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                         <div class="form-group">
-                            <label>भाषा चुनें (Language):</label>
+                            <label>Select Language:</label>
                             <select id="uploadLangSelect" style="font-weight:bold; background:#f0fdf4;" onchange="refreshCourseDropdowns()">
                                 <option value="English">English</option>
                                 <option value="Hindi">Hindi</option>
@@ -494,29 +494,29 @@
                         </div>
 
                         <div class="form-group">
-                            <label>कोर्स/टेस्ट सीरीज चुनें:</label>
+                            <label>Select Course / Test Series:</label>
                             <select id="uploadCourseCategory" style="font-weight:bold;" onchange="renderAdminDeleteList()"></select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>टेस्ट का नाम (Title):</label>
-                        <input type="text" id="uploadTestTitle" placeholder="जैसे: Test 1 या NTPC Test 01">
+                        <label>Test Title:</label>
+                        <input type="text" id="uploadTestTitle" placeholder="e.g., Test 1 or NTPC Test 01">
                     </div>
 
                     <div class="form-group">
-                        <label>पैराग्राफ टेक्स्ट (Mandatory):</label>
-                        <textarea id="uploadTestText" rows="6" placeholder="यहाँ पूरा पैराग्राफ टेक्स्ट पेस्ट करें..."></textarea>
+                        <label>Paragraph Text (Mandatory):</label>
+                        <textarea id="uploadTestText" rows="6" placeholder="Paste the full paragraph text here..."></textarea>
                     </div>
 
                     <button class="start-btn" style="width:auto; padding:10px 25px;" onclick="addNewTestToPortal()">Upload to Cloud & Publish</button>
 
                     <div style="margin-top: 25px; border-top: 1px solid #e5e7eb; padding-top: 15px;">
-                        <h4 style="color:#dc2626; margin-bottom:10px;"><i class="fa-solid fa-trash-can"></i> टेस्ट्स या कोर्स मैनेज / डिलीट करें</h4>
+                        <h4 style="color:#dc2626; margin-bottom:10px;"><i class="fa-solid fa-trash-can"></i> Manage / Delete Tests or Courses</h4>
                         <div style="display:flex; gap:10px; margin-bottom:10px;">
-                            <button onclick="deleteEntireCourse()" style="background:#dc2626; color:white; border:none; padding:6px 12px; border-radius:4px; font-size:12px; cursor:pointer;"><i class="fa-solid fa-triangle-exclamation"></i> पूरा कोर्स डिलीट करें</button>
+                            <button onclick="deleteEntireCourse()" style="background:#dc2626; color:white; border:none; padding:6px 12px; border-radius:4px; font-size:12px; cursor:pointer;"><i class="fa-solid fa-triangle-exclamation"></i> Delete Entire Course</button>
                         </div>
-                        <p style="font-size:12px; color:#6b7280; margin-bottom:8px;">चुने गए कोर्स के व्यक्तिगत टेस्ट्स (क्रमबद्ध 1, 2, 3...) यहाँ से हटाएं:</p>
+                        <p style="font-size:12px; color:#6b7280; margin-bottom:8px;">Remove individual tests (ordered 1, 2, 3...) from the selected course:</p>
                         <div id="adminDeleteListContainer"></div>
                     </div>
                 </div>
@@ -550,7 +550,7 @@
             <div id="resultsHistoryView" class="view-section">
                 <div class="card">
                     <h3>My Test Results History</h3>
-                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">अपने पिछले किसी भी टेस्ट का विस्तृत रिजल्ट देखने के लिए 'View' पर क्लिक करें।</p>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Click 'View' to inspect the detailed result of any previous test.</p>
                     <table class="results-table">
                         <thead>
                             <tr>
@@ -574,7 +574,7 @@
             <div id="dateWiseView" class="view-section">
                 <div class="card">
                     <h3>Date-Wise Test Calendar & Lowest Mistakes 😊</h3>
-                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 12px;">तारीख के अनुसार अपने टेस्ट, क्वालिफाइड संख्या, बेस्ट स्कोर और सबसे कम गलतियाँ देखें।</p>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 12px;">View your date-wise tests, qualified count, best score, and lowest mistakes.</p>
                     <div style="margin-bottom: 12px;">
                         <button type="button" class="btn-view-result" onclick="toggleDateWiseCalendar()" style="background:#16a34a; padding:8px 16px; font-size:13px;">
                             <i class="fa-solid fa-calendar-check"></i> Open Date-Wise Calendar
@@ -692,7 +692,7 @@
                     <div id="wwParagraphBox" class="text-display" style="height:180px; font-size:18px; line-height:2.0;"></div>
 
                     <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-                        <input type="text" id="wwInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="अक्षर-दर-अक्षर सही टाइप करें, पूरा होने पर Space दबाएं..." style="flex:1; padding:14px; border:2px solid #f59e0b; border-radius:6px; font-size:18px; outline:none;">
+                        <input type="text" id="wwInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type letter by letter accurately, press Space when complete..." style="flex:1; padding:14px; border:2px solid #f59e0b; border-radius:6px; font-size:18px; outline:none;">
                         <button type="button" class="btn-view-result" onclick="restartWrongWordPractice()" style="padding:14px 18px; font-size:14px; background:#475569;">Restart</button>
                     </div>
                     <div id="wwStatusMsg" style="font-size:14px; font-weight:600; color:#334155; min-height:22px;"></div>
@@ -704,7 +704,7 @@
             <div id="learnView" class="view-section">
                 <div class="card">
                     <h3><i class="fa-solid fa-book-open"></i> Learn Typing & Hands Finger Guide</h3>
-                    <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">बाईं तरफ से पाठ चुनें। कीबोर्ड पर उंगलियों की सटीक पोजीशन और हाइलाइटेड हाथ देखकर अभ्यास करें।</p>
+                    <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Select a lesson from the left. Practice using exact finger positions and highlighted hands on the keyboard.</p>
                     
                     <div class="learn-container">
                         <div class="lessons-sidebar" id="lessonsSidebarList"></div>
@@ -715,11 +715,11 @@
                                 
                                 <div class="edclub-text-row" id="edclubTextRowContainer"></div>
 
-                                <input type="text" id="learnInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="यहाँ टाइप करना शुरू करें..." oninput="handleLearnTypingInput(event)" style="opacity: 0; position: absolute; pointer-events: none;" autofocus>
+                                <input type="text" id="learnInputBox" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing here..." oninput="handleLearnTypingInput(event)" style="opacity: 0; position: absolute; pointer-events: none;" autofocus>
                             </div>
 
                             <div class="finger-instruction-banner" id="fingerInstructionBanner">
-                                <i class="fa-solid fa-hand-pointer"></i> <span id="fingerInstructionText">टाइप करना शुरू करने के लिए कुंजी दबाएं...</span>
+                                <i class="fa-solid fa-hand-pointer"></i> <span id="fingerInstructionText">Press a key to start typing...</span>
                             </div>
 
                             <div class="virtual-keyboard-box" onclick="document.getElementById('learnInputBox').focus()">
@@ -778,47 +778,47 @@ let loggedInUserEmail = localStorage.getItem('tm_user_email') || null;
 let loggedInUserName = localStorage.getItem('tm_user_name') || "Guest User";
 
 const fingerMapping = {
-    'q': { hand: 'left', text: "Left Pinky (बाएं हाथ की कनिष्ठिका उंगली)" },
-    'a': { hand: 'left', text: "Left Pinky (बाएं हाथ की कनिष्ठिका उंगली)" },
-    'z': { hand: 'left', text: "Left Pinky (बाएं हाथ की कनिष्ठिका उंगली)" },
-    '1': { hand: 'left', text: "Left Pinky (बाएं हाथ की छोटी उंगली)" },
-    'w': { hand: 'left', text: "Left Ring Finger (बाएं हाथ की अनामिका उंगली)" },
-    's': { hand: 'left', text: "Left Ring Finger (बाएं हाथ की अनामिका उंगली)" },
-    'x': { hand: 'left', text: "Left Ring Finger (बाएं हाथ की अनामिका उंगली)" },
-    '2': { hand: 'left', text: "Left Ring Finger (बाएं हाथ की अनामिका उंगली)" },
-    'e': { hand: 'left', text: "Left Middle Finger (बाएं हाथ की मध्यमा उंगली)" },
-    'd': { hand: 'left', text: "Left Middle Finger (बाएं हाथ की मध्यमा उंगली)" },
-    'c': { hand: 'left', text: "Left Middle Finger (बाएं हाथ की मध्यमा उंगली)" },
-    '3': { hand: 'left', text: "Left Middle Finger (बाएं हाथ की बीच वाली उंगली)" },
-    'r': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    'f': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    'v': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    't': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    'g': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    'b': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    '4': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    '5': { hand: 'left', text: "Left Index Finger (बाएं हाथ की तर्जनी उंगली)" },
-    'y': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'h': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'n': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'u': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'j': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'm': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    '6': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    '7': { hand: 'right', text: "Right Index Finger (दाएं हाथ की तर्जनी उंगली)" },
-    'i': { hand: 'right', text: "Right Middle Finger (दाएं हाथ की मध्यमा उंगली)" },
-    'k': { hand: 'right', text: "Right Middle Finger (दाएं हाथ की मध्यमा उंगली)" },
-    ',': { hand: 'right', text: "Right Middle Finger (दाएं हाथ की मध्यमा उंगली)" },
-    '8': { hand: 'right', text: "Right Middle Finger (दाएं हाथ की बीच वाली उंगली)" },
-    'o': { hand: 'right', text: "Right Ring Finger (दाएं हाथ की अनामिका उंगली)" },
-    'l': { hand: 'right', text: "Right Ring Finger (दाएं हाथ की अनामिका उंगली)" },
-    '.': { hand: 'right', text: "Right Ring Finger (दाएं हाथ की अनामिका उंगली)" },
-    '9': { hand: 'right', text: "Right Ring Finger (दाएं हाथ की अनामिका उंगली)" },
-    'p': { hand: 'right', text: "Right Pinky (दाएं हाथ की कनिष्ठिका उंगली)" },
-    ';': { hand: 'right', text: "Right Pinky (दाएं हाथ की कनिष्ठिका उंगली)" },
-    '/': { hand: 'right', text: "Right Pinky (दाएं हाथ की कनिष्ठिका उंगली)" },
+    'q': { hand: 'left', text: "Left Pinky (Left Pinky)" },
+    'a': { hand: 'left', text: "Left Pinky (Left Pinky)" },
+    'z': { hand: 'left', text: "Left Pinky (Left Pinky)" },
+    '1': { hand: 'left', text: "Left Pinky (Left Pinky)" },
+    'w': { hand: 'left', text: "Left Ring Finger (Left Ring Finger)" },
+    's': { hand: 'left', text: "Left Ring Finger (Left Ring Finger)" },
+    'x': { hand: 'left', text: "Left Ring Finger (Left Ring Finger)" },
+    '2': { hand: 'left', text: "Left Ring Finger (Left Ring Finger)" },
+    'e': { hand: 'left', text: "Left Middle Finger (Left Middle Finger)" },
+    'd': { hand: 'left', text: "Left Middle Finger (Left Middle Finger)" },
+    'c': { hand: 'left', text: "Left Middle Finger (Left Middle Finger)" },
+    '3': { hand: 'left', text: "Left Middle Finger (Left Middle Finger)" },
+    'r': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    'f': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    'v': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    't': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    'g': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    'b': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    '4': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    '5': { hand: 'left', text: "Left Index Finger (Left Index Finger)" },
+    'y': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'h': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'n': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'u': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'j': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'm': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    '6': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    '7': { hand: 'right', text: "Right Index Finger (Right Index Finger)" },
+    'i': { hand: 'right', text: "Right Middle Finger (Right Middle Finger)" },
+    'k': { hand: 'right', text: "Right Middle Finger (Right Middle Finger)" },
+    ',': { hand: 'right', text: "Right Middle Finger (Right Middle Finger)" },
+    '8': { hand: 'right', text: "Right Middle Finger (Right Middle Finger)" },
+    'o': { hand: 'right', text: "Right Ring Finger (Right Ring Finger)" },
+    'l': { hand: 'right', text: "Right Ring Finger (Right Ring Finger)" },
+    '.': { hand: 'right', text: "Right Ring Finger (Right Ring Finger)" },
+    '9': { hand: 'right', text: "Right Ring Finger (Right Ring Finger)" },
+    'p': { hand: 'right', text: "Right Pinky (Right Pinky)" },
+    ';': { hand: 'right', text: "Right Pinky (Right Pinky)" },
+    '/': { hand: 'right', text: "Right Pinky (Right Pinky)" },
     '0': { hand: 'right', text: "Right Pinky (दाएं हाथ की छोटी उंगली)" },
-    ' ': { hand: 'both', text: "Thumb (अंगूठे से स्पेस बार दबाएं)" }
+    ' ': { hand: 'both', text: "Thumb (Press Space Bar with Thumb)" }
 };
 
 let learnLessonsList = [
@@ -960,12 +960,12 @@ async function fetchCloudData() {
 
 document.addEventListener('keydown', function(e) {
     if (e.ctrlKey && e.shiftKey && e.key === 'A') {
-        let enteredPwd = prompt("🔐 एडमिन पासवर्ड दर्ज करें:");
+        let enteredPwd = prompt("🔐 Enter Admin Password:");
         if (enteredPwd === "Saurabh@2003") {
             isAdminLoggedIn = true;
             document.getElementById('adminSidebarMenu').classList.remove('hidden');
             document.getElementById('rulesSidebarMenu').classList.remove('hidden');
-            alert("एडमिन एक्सेस एक्टिवेट हो गया है!");
+            alert("Admin access activated!");
         }
     }
 });
@@ -1089,7 +1089,7 @@ function refreshCourseDropdowns() {
 function addNewCourseAddOn() {
     let input = document.getElementById('newCourseAddInput');
     let name = input ? input.value.trim() : "";
-    if(!name) { alert("कृपया कोर्स का नाम दर्ज करें!"); return; }
+    if(!name) { alert("Please enter a course name!"); return; }
     
     if(!examRulesConfig[name]) {
         examRulesConfig[name] = { 
@@ -1107,7 +1107,7 @@ function addNewCourseAddOn() {
     document.getElementById('ruleCourseSelect').value = name;
     loadExamRulesForCourse();
     input.value = "";
-    alert(`नया कोर्स '${name}' सफलतापूर्वक जोड़ दिया गया है!`);
+    alert(`New course '${name}' has been added successfully!`);
 }
 
 function onCourseChanged() {
@@ -1154,7 +1154,7 @@ function renderTestCardsModal() {
     gridContainer.innerHTML = "";
     
     if (!typingData[lang] || !typingData[lang][course] || typingData[lang][course].length === 0) {
-        gridContainer.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:20px;">कोई टेस्ट उपलब्ध नहीं है।</p>`;
+        gridContainer.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:20px;">No tests available.</p>`;
         return;
     }
 
@@ -1188,7 +1188,7 @@ function renderTestCardsModal() {
     });
 
     if (countShown === 0) {
-        gridContainer.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:20px;">कोई मैचिंग टेस्ट नहीं मिला।</p>`;
+        gridContainer.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color:#94a3b8; padding:20px;">No matching tests found.</p>`;
     }
 }
 
@@ -1213,13 +1213,13 @@ function renderAdminDeleteList() {
             container.appendChild(itemDiv);
         });
     } else {
-        container.innerHTML = `<p style="font-size:12px; color:#94a3b8;">इस कोर्स में कोई टेस्ट मौजूद नहीं है।</p>`;
+        container.innerHTML = `<p style="font-size:12px; color:#94a3b8;">No tests available in this course.</p>`;
     }
 }
 
 async function deleteTestFromCourse(lang, course, index) {
     let testObj = typingData[lang][course][index];
-    if (confirm(`क्या आप वाकई '${testObj.title}' को हटाना चाहते हैं?`)) {
+    if (confirm(`Are you sure you want to delete '${testObj.title}'?`)) {
         try {
             if (testObj.id && window.db && window.deleteDoc && window.doc) {
                 await window.deleteDoc(window.doc(window.db, "typingTests", testObj.id));
@@ -1228,7 +1228,7 @@ async function deleteTestFromCourse(lang, course, index) {
 
         typingData[lang][course].splice(index, 1);
         localStorage.setItem('tm_typing_data_custom', JSON.stringify(typingData));
-        alert("टेस्ट सफलतापूर्वक हटा दिया गया है!");
+        alert("Test deleted successfully!");
         onCourseChanged();
         renderAdminDeleteList();
         updateAllExamsViewList();
@@ -1242,7 +1242,7 @@ async function deleteEntireCourse() {
     let lang = langEl.value;
     let course = courseEl.value;
 
-    if (confirm(`⚠️ चेतावनी: क्या आप पूरा कोर्स '${course}' और उसके सभी टेस्ट्स हटाना चाहते हैं?`)) {
+    if (confirm(`⚠️ Warning: Do you want to delete the entire course '${course}' and all its tests?`)) {
         try {
             if (typingData[lang] && typingData[lang][course]) {
                 for (let testObj of typingData[lang][course]) {
@@ -1261,7 +1261,7 @@ async function deleteEntireCourse() {
         localStorage.setItem('tm_typing_data_custom', JSON.stringify(typingData));
         localStorage.setItem('tm_exam_rules_config', JSON.stringify(examRulesConfig));
         
-        alert("कोर्स सफलतापूर्वक हटा दिया गया है!");
+        alert("Course deleted successfully!");
         refreshCourseDropdowns();
         onCourseChanged();
         updateAllExamsViewList();
@@ -1310,7 +1310,7 @@ function saveExamRules() {
     };
 
     localStorage.setItem('tm_exam_rules_config', JSON.stringify(examRulesConfig));
-    alert(`नियम '${selectedCourse}' (${selectedLang}) के लिए सफलतापूर्वक सहेज लिए गए हैं!`);
+    alert(`Rules saved successfully for '${selectedCourse}' (${selectedLang})!`);
 }
 
 async function addNewTestToPortal() {
@@ -1320,7 +1320,7 @@ async function addNewTestToPortal() {
     let content = document.getElementById('uploadTestText').value.trim();
 
     if(!title || !content) {
-        alert("कृपया टेस्ट का नाम और पैराग्राफ दोनों भरें!");
+        alert("Please enter both the test title and paragraph!");
         return;
     }
 
@@ -1344,7 +1344,7 @@ async function addNewTestToPortal() {
     
     localStorage.setItem('tm_typing_data_custom', JSON.stringify(typingData));
     
-    alert("नया टेस्ट सफलतापूर्वक अपलोड हो गया है!");
+    alert("New test uploaded successfully!");
     document.getElementById('uploadTestTitle').value = "";
     document.getElementById('uploadTestText').value = "";
     
@@ -1397,7 +1397,7 @@ function startLiveTest() {
     let testIdx = parseInt(testIdxInput.value);
     
     if (!typingData[lang] || !typingData[lang][course] || !typingData[lang][course][testIdx]) {
-        alert("कृपया पहले वैध टेस्ट चुनें!");
+        alert("Please select a valid test first!");
         switchTab('chooseView', document.getElementById('menu-choose'));
         return;
     }
@@ -1616,7 +1616,7 @@ function highlightNextEdClubKey() {
             document.getElementById('rightHandBox').classList.add('active-hand-indicator');
         }
         let bannerTextEl = document.getElementById('fingerInstructionText');
-        if (bannerTextEl) bannerTextEl.innerHTML = `अगला बटन <b>'${nextChar === ' ' ? 'SPACE' : nextChar.toUpperCase()}'</b> — <u>${mapping.text}</u>`;
+        if (bannerTextEl) bannerTextEl.innerHTML = `Next key <b>'${nextChar === ' ' ? 'SPACE' : nextChar.toUpperCase()}'</b> — <u>${mapping.text}</u>`;
     }
 }
 
@@ -1632,7 +1632,7 @@ function handleLearnTypingInput(e) {
         renderEdClubLessonBoxes();
         highlightNextEdClubKey();
         if (currentLessonTypedIndex >= text.length) {
-            alert("🎉 बधाई हो! आपने यह अभ्यास पूरा कर लिया है!");
+            alert("🎉 Congratulations! You have completed this lesson!");
             if (activeLessonIndex < learnLessonsList.length - 1) loadLearnLesson(activeLessonIndex + 1);
             else { currentLessonTypedIndex = 0; loadLearnLesson(0); }
         }
@@ -1914,7 +1914,7 @@ function updateBestPerformance() {
     const box = document.getElementById('homeExamHighlights');
     if (!box) return;
     if (!indexed.length) {
-        box.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#475569;">${selectedExam === '__ALL__' ? 'कम से कम 7 मिनट के कोई टेस्ट रिकॉर्ड अभी उपलब्ध नहीं हैं।' : selectedExam + ' के लिए कम से कम 7 मिनट का कोई टेस्ट रिकॉर्ड अभी उपलब्ध नहीं है।'}</div>`;
+        box.innerHTML = `<div style="grid-column:1/-1; font-size:12px; color:#475569;">${selectedExam === '__ALL__' ? 'No test records with at least 7 minutes of typing are available yet.' : selectedExam + ' has no test records with at least 7 minutes of typing yet.'}</div>`;
         return;
     }
 
@@ -2084,7 +2084,7 @@ function copyResultShareLink(e) {
     let linkEl = document.getElementById('resLinkShare');
     let shareLink = linkEl.getAttribute('data-link');
     if (shareLink) {
-        navigator.clipboard.writeText(shareLink).then(() => alert("🔗 रिजल्ट शेयरिंग लिंक कॉपी हो गया है!"));
+        navigator.clipboard.writeText(shareLink).then(() => alert("🔗 Result sharing link copied!"));
     }
 }
 
@@ -2095,7 +2095,7 @@ async function loadSharedResult(docId) {
             let foundResult = null;
             snap.forEach(d => { if (d.id === docId || d.data().id === docId) foundResult = { docId: d.id, ...d.data() }; });
             if (foundResult) { activeWords = foundResult.activeWords || []; testHistory = [foundResult]; viewSingleResult(0); }
-            else { alert("रिजल्ट नहीं मिला।"); switchTab('homeView', document.getElementById('menu-home')); }
+            else { alert("Result not found."); switchTab('homeView', document.getElementById('menu-home')); }
         }
     } catch(e) { console.log(e); }
 }
@@ -2239,7 +2239,7 @@ function openWrongWordPractice() {
     if (!res) return;
     const built = buildWeightedWrongWordQueue(res);
     if (!built.queue.length) {
-        alert("इस रिजल्ट में प्रैक्टिस के लिए कोई गलत शब्द नहीं मिला।");
+        alert("No wrong words found in this result to practice.");
         return;
     }
     wwQueue = built.queue;
@@ -2349,7 +2349,7 @@ document.addEventListener('keydown', function(e) {
                 renderWrongWordPractice();
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
-                    statusEl.innerText = "🎉 बहुत बढ़िया! सभी 3x राउंड पूरे हो गए।";
+                    statusEl.innerText = "🎉 Great job! All 3x rounds completed.";
                 }
                 const wwBox = document.getElementById('wwCompactResultBox');
                 if (wwBox) {
@@ -2361,7 +2361,7 @@ document.addEventListener('keydown', function(e) {
             } else {
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
-                    statusEl.innerText = `सही: "${expected}" — अगला शब्द टाइप करें।`;
+                    statusEl.innerText = `Correct: "${expected}" — type the next word.`;
                 }
                 renderWrongWordPractice();
             }
@@ -2370,7 +2370,7 @@ document.addEventListener('keydown', function(e) {
             renderWrongWordPractice();
             if (statusEl) {
                 statusEl.style.color = '#dc2626';
-                statusEl.innerText = `पहले '${expected[wwCharIndex]}' टाइप करें, अभी शब्द पूरा नहीं हुआ है!`;
+                statusEl.innerText = `Type '${expected[wwCharIndex]}' first, the word is not complete yet!`;
             }
         }
         return;
@@ -2382,7 +2382,7 @@ document.addEventListener('keydown', function(e) {
         if (wwCharIndex >= expected.length) {
             if (statusEl) {
                 statusEl.style.color = '#2563eb';
-                statusEl.innerText = "पूरा शब्द टाइप हो गया — अब Space दबाएँ!";
+                statusEl.innerText = "Word complete — now press Space!";
             }
             return;
         }
@@ -2395,7 +2395,7 @@ document.addEventListener('keydown', function(e) {
             if (wwCharIndex >= expected.length) {
                 if (statusEl) {
                     statusEl.style.color = '#16a34a';
-                    statusEl.innerText = `बहुत अच्छे! अब Space दबाएँ।`;
+                    statusEl.innerText = `Nice! Now press Space.`;
                 }
             } else {
                 if (statusEl) statusEl.innerText = "";
@@ -2405,7 +2405,7 @@ document.addEventListener('keydown', function(e) {
             renderWrongWordPractice();
             if (statusEl) {
                 statusEl.style.color = '#dc2626';
-                statusEl.innerText = `गलत अक्षर! आगे बढ़ने के लिए '${expectedChar}' दबाएँ।`;
+                statusEl.innerText = `Wrong character! Press '${expectedChar}' to continue.`;
             }
         }
     }
